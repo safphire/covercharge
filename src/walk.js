@@ -220,7 +220,7 @@ function clone(args, world) {
   world.roots.add(into.toLowerCase());
   world.cwd = ''; world.sure = false;
   const plain = url.replace(/^https?:\/\//, '').replace(/^git@/, '');
-  if (isPlaceholder(plain)) return trip('placeholder', "The clone address is a placeholder, so copying it fails.", `Use https://github.com/${world.snap.repo}.git`);
+  if (isPlaceholder(plain)) return trip('placeholder', "The clone address is a placeholder, so copying it fails.", world.snap.repo.startsWith('local/') ? "Put the repo's real address there" : `Use https://github.com/${world.snap.repo}.git`);
   return ok('clones this repo');
 }
 
