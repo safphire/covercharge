@@ -2,6 +2,7 @@
 // before the project runs for the first time.
 
 import { walk } from './walk.js';
+import { alternatives } from './choices.js';
 
 const TOOLS = {
   git: 'Git', npm: 'Node.js', npx: 'Node.js', node: 'Node.js', yarn: 'Yarn', pnpm: 'pnpm', bun: 'Bun', bunx: 'Bun', deno: 'Deno',
@@ -128,12 +129,15 @@ function sideDoors(snap) {
 export function receipt(snap) {
   const w = walk(snap);
   const own = ownCommands(snap);
-  const firstAt = w.steps.findIndex((s) => starts(s.argv, own));
+  const toolOf = (s) => { const t = s.argv[0].replace(/\\/g, '/'); return TOOLS[t] ?? TOOLS[t.split('/').pop()] ?? null; };
+  const other = alternatives(w.steps, { toolOf, starts: (s) => starts(s.argv, own), isTool: (t) => Object.hasOwn(TOOLS, t) });
+  const steps = w.steps.filter((s) => !other.has(s));
+  const firstAt = steps.findIndex((s) => starts(s.argv, own));
   // Cloning a second time means a second set of instructions, so the first set ends there.
-  const clones = w.steps.map((s, i) => (s.argv[0] === 'git' && s.argv[1] === 'clone' && s.status !== 'unchecked' ? i : -1)).filter((i) => i >= 0);
-  const end = firstAt >= 0 ? firstAt + 1 : clones[1] ?? w.steps.length;
-  const path = w.steps.slice(0, end);
-  const tools = [...new Set(path.map((s) => { const t = s.argv[0].replace(/\\/g, '/'); return TOOLS[t] ?? TOOLS[t.split('/').pop()]; }).filter(Boolean))];
+  const clones = steps.map((s, i) => (s.argv[0] === 'git' && s.argv[1] === 'clone' && s.status !== 'unchecked' ? i : -1)).filter((i) => i >= 0);
+  const end = firstAt >= 0 ? firstAt + 1 : clones[1] ?? steps.length;
+  const path = steps.slice(0, end);
+  const tools = [...new Set(path.map(toolOf).filter(Boolean))];
   const acc = accounts(snap);
   const needed = acc.filter((a) => !a.optional);
   const doors = sideDoors(snap);
@@ -141,9 +145,10 @@ export function receipt(snap) {
   const trips = path.filter((s) => s.status === 'trip');
   const charge = {
     commands: path.length, tools, accounts: needed, optionalAccounts: acc.filter((a) => a.optional),
+    alternatives: w.steps.filter((s) => other.has(s) && s.line <= (path.at(-1)?.line ?? 0)).map((s) => s.command),
     total: path.length + tools.length + needed.length, startsAt: firstAt < 0 ? null : firstAt + 1,
   };
-  return { ...w, charge, doors, deadEnd, trips, laterDeadEnds: w.steps.slice(path.length).filter((s) => s.status === 'stuck'), licence: snap.files.some((f) => /^(licen[cs]e|copying|unlicense)/i.test(f)), advice: advise({ w, charge, doors, deadEnd, trips, path }) };
+  return { ...w, path, charge, doors, deadEnd, trips, laterDeadEnds: w.steps.filter((s) => s.status === 'stuck' && !path.includes(s)), licence: snap.files.some((f) => /^(licen[cs]e|copying|unlicense)/i.test(f)), advice: advise({ w, charge, doors, deadEnd, trips, path }) };
 }
 
 function advise({ w, charge, doors, deadEnd, trips, path }) {

@@ -67,8 +67,9 @@ function print(r) {
     row(`Sign-ups${c.accounts.length ? ` (${c.accounts.map((a) => a.who).join(', ')})` : ''}`, c.accounts.length), rule, row('COVER CHARGE', c.total), rule,
     `Live demo:    ${r.doors.live ? `line ${r.doors.live.line}, ${r.doors.live.text}` : 'none found'}`, `Without keys: ${r.doors.noKey ? `line ${r.doors.noKey.line}, "${r.doors.noKey.text}"` : 'no way found'}`, ''];
   const mark = { ok: ' ok ', stuck: 'STOP', trip: 'trip', unchecked: ' ?  ' };
-  for (const s of r.steps.slice(0, c.commands)) out.push(`[${mark[s.status]}] ${s.command.slice(0, 70)}${s.status === 'stuck' || s.status === 'trip' ? `\n       line ${s.line}: ${s.why}${s.fix ? `\n       ${s.fix}.` : ''}` : ''}`);
-  if (r.laterDeadEnds.length) out.push('', 'Further down the README:', ...r.laterDeadEnds.map((s) => `[STOP] ${s.command.slice(0, 70)}\n       line ${s.line}: ${s.why}${s.fix ? `\n       ${s.fix}.` : ''}`));
+  for (const s of r.path) out.push(`[${mark[s.status]}] ${s.command.slice(0, 70)}${s.status === 'stuck' || s.status === 'trip' ? `\n       line ${s.line}: ${s.why}${s.fix ? `\n       ${s.fix}.` : ''}` : ''}`);
+  if (c.alternatives.length) out.push('', `Other options, not charged: ${c.alternatives.join(', ')}`);
+  if (r.laterDeadEnds.length) out.push('', 'Elsewhere in the README:', ...r.laterDeadEnds.map((s) => `[STOP] ${s.command.slice(0, 70)}\n       line ${s.line}: ${s.why}${s.fix ? `\n       ${s.fix}.` : ''}`));
   if (r.advice.length) out.push('', 'To lower the charge:', ...r.advice.map((a) => `- ${a}`));
   return out.join('\n') + '\n';
 }
