@@ -1,0 +1,17 @@
+name: Cover Charge
+description: Fails a pull request when a README step can't work, or when it takes too much to run the project for the first time.
+inputs:
+  max:
+    description: Fail when the charge (commands + tools + sign-ups) is above this number.
+    default: "999"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        MAX: ${{ inputs.max }}
+        TOOL: ${{ github.action_path }}
+      run: node "$TOOL/bin/covercharge.js" . --max "$MAX" | tee -a "$GITHUB_STEP_SUMMARY"; exit "${PIPESTATUS[0]}"
+branding:
+  icon: log-in
+  color: red

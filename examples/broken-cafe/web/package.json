@@ -1,0 +1,5 @@
+{
+  "name": "broken-cafe-web",
+  "private": true,
+  "scripts": { "start": "vite" }
+}

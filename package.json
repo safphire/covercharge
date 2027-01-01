@@ -1,0 +1,15 @@
+{
+  "name": "covercharge",
+  "version": "1.0.0",
+  "description": "What does your repo charge a stranger at the door? Counts the commands, tools and sign-ups between a README and a running project, and finds the steps that can't work.",
+  "type": "module",
+  "bin": { "covercharge": "bin/covercharge.js" },
+  "main": "src/receipt.js",
+  "exports": { ".": "./src/receipt.js", "./node": "./src/source-node.js" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test test/*.test.js" },
+  "keywords": ["readme", "onboarding", "docs", "lint", "hackathon", "ci"],
+  "repository": "github:safphire/covercharge",
+  "license": "MIT"
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cover Charge</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Paste a GitHub repo and get a receipt for everything it asks of a stranger before it runs: commands, tools, sign-ups and dead ends.">
+<meta property="og:title" content="Cover Charge">
+<meta property="og:description" content="What does your repo charge a stranger at the door?">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 2h20v26l-4-3-3 3-3-3-3 3-3-3-4 3z' fill='%23d5203a'/><path d='M10 9h12M10 14h12M10 19h7' stroke='white' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Familjen+Grotesk:wght@400;600;700&family=Sometype+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+  <section class="ask">
+    <p class="name">Cover Charge</p>
+    <h1>What does your repo charge a stranger at the door?</h1>
+    <p class="lead">Paste a public GitHub repo. You get a receipt for everything someone new has to type, install and sign up for before it runs, and the steps that can't work.</p>
+    <form id="form">
+      <label for="repo">GitHub repo</label>
+      <div class="field"><input id="repo" name="repo" placeholder="owner/name or a GitHub link" autocomplete="off" autocapitalize="off" spellcheck="false" required><button id="go">Print receipt</button></div>
+      <p id="status" role="status"></p>
+    </form>
+    <p class="small">It reads the README and the file list. It never runs a command, and nothing you paste is stored.</p>
+  </section>
+  <section class="slot" aria-live="polite"><div id="receipt"></div></section>
+</header>
+
+<main>
+  <section class="band walk">
+    <div><h2>The walk to the door</h2><p id="walknote"></p><ol id="steps"></ol></div>
+    <div id="lower"><h2>Lower the charge</h2><ul id="advice"></ul><div class="row"><button id="issue" type="button">Copy as an issue</button><button id="link" type="button">Copy link to this receipt</button></div></div>
+  </section>
+
+  <section class="band crowd">
+    <h2 id="crowdtitle">Most hackathon projects charge 5 to 9. One in five shows no way in without a sign-up.</h2>
+    <div class="figures" id="figures"></div>
+    <div class="chart" id="chart"></div>
+    <p class="small" id="chartnote"></p>
+  </section>
+
+  <section class="band how">
+    <div><h2>How the price is set</h2>
+      <p>One point for each command up to the first one that starts the project, one for each tool those commands need, and one for each outside service whose key you must get. There are no weights.</p>
+      <p>A dead end is a step that can't work, because the file, folder, script or make target it names isn't in the repo. Cover Charge follows <code>cd</code>, subshells and files made by earlier steps, and says "not checked" when the file list can't settle it.</p></div>
+    <div><h2>What it can't see</h2>
+      <p>A clean receipt doesn't prove the project runs. Broken code, a bad version or a server that's down won't show up here. It can miss a sign-up that is only described in prose, or a demo link with unusual wording.</p>
+      <p>Found one it got wrong? <a href="https://github.com/safphire/covercharge/issues">Open an issue</a> with the repo's name.</p></div>
+    <div><h2>Use it on your own work</h2>
+      <pre><code>npx github:safphire/covercharge
+npx github:safphire/covercharge owner/name
+npx github:safphire/covercharge \
+  batch repos.txt</code></pre>
+      <p>The last one prints a CSV for a whole hackathon. There's also a <a href="https://github.com/safphire/covercharge#in-a-pull-request">GitHub Action</a> that fails a pull request when a README step breaks.</p></div>
+  </section>
+</main>
+<footer class="band"><p><a href="https://github.com/safphire/covercharge">Source on GitHub</a>, MIT licence. Built for IRYS Prove &amp; Build, Challenge 02.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
