@@ -54,7 +54,7 @@ The totals are in [`census/summary.json`](census/summary.json). No project is na
 
 **Cover charge = commands + tools + sign-ups.** Each counts as one. There are no weights to argue about.
 
-- **Commands:** every shell command up to the first one that starts the project.
+- **Commands:** every shell command up to the first one that starts the project. Options under an `# or` line are one choice, so only the first is charged.
 - **Tools:** what those commands need, such as Node.js or Docker.
 - **Sign-ups:** outside services whose keys are left blank in the example env file. Optional keys, working defaults and secrets you make up yourself don't count.
 
@@ -114,6 +114,7 @@ The job fails when a step before the first run can't work.
 
 - **Whether the project works.** Broken code, wrong versions and servers that are down don't show up in a file list.
 - **Sign-ups described only in prose.** If there's no example env file, it only sees keys that the README sets by name.
+- **Options in separate blocks.** "Or use Docker" in the text between two code blocks still counts as extra steps.
 - **How long a step takes.** A 10 GB model download counts as one command.
 - **Anything outside the README**, such as a separate setup guide.
 
@@ -124,6 +125,7 @@ Tools such as [SetupProof](https://github.com/setupproof/setupproof) run your RE
 ```text
 src/markdown.js       finds the commands in a README
 src/shell.js          splits them into words: quotes, &&, subshells, heredocs
+src/choices.js        spots "# or" options, so a choice counts once
 src/walk.js           follows the reader and checks each step against the file list
 src/receipt.js        adds up the charge, finds ways in, writes the advice
 src/source-github.js  gets a repo's file list in the browser

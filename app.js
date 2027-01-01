@@ -29,7 +29,7 @@ function show(r, when) {
   $('receipt').replaceChildren(el('div', { className: 'paper' },
     el('h3', { textContent: r.repo }),
     el('p', { className: 'sub', textContent: when }),
-    ...line('Commands to type', c.commands, c.startsAt ? `up to "${r.steps[c.startsAt - 1].command.slice(0, 60)}"` : 'no start command found'),
+    ...line('Commands to type', c.commands, c.startsAt ? `up to "${r.path[c.startsAt - 1].command.slice(0, 60)}"${c.alternatives.length ? `. Not charged, other options: ${c.alternatives.join(', ')}` : ''}` : 'no start command found'),
     ...line('Tools to install', c.tools.length, c.tools.join(', ')),
     ...line('Sign-ups', c.accounts.length, names || optional),
     el('hr'),
@@ -43,7 +43,7 @@ function show(r, when) {
 
   const words = { ok: 'Checks out', stuck: "Can't work", trip: 'Trips you', unchecked: 'Not checked' };
   const step = (s) => el('li', { className: s.status }, el('em', { textContent: words[s.status] }), el('code', { textContent: s.command }), el('span', { textContent: `Line ${s.line}: ${s.why}${s.fix ? ` ${s.fix}.` : ''}` }));
-  const path = r.steps.slice(0, c.commands);
+  const { path } = r;
   $('walknote').textContent = path.length ? `${plural(path.length, 'step')} from the README, in order, checked against ${plural(r.fileCount, 'file')} in the repo.` : 'The README has no commands this reader could follow.';
   $('steps').replaceChildren(...path.slice(0, 40).map(step), ...r.laterDeadEnds.map(step));
   $('advice').replaceChildren(...(r.advice.length ? r.advice : ['Nothing to fix. This is as cheap as it gets.']).map((a) => el('li', { textContent: a })));

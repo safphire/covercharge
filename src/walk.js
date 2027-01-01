@@ -20,20 +20,23 @@ export function walk(snap) {
 
   const world = new World(snap);
   const steps = [];
-  for (const block of readBlocks(snap.contents[snap.readme])) {
+  for (const [at, block] of readBlocks(snap.contents[snap.readme]).entries()) {
     world.enterBlock(block);
     const outer = [];
+    let note = null, first = true; // the last comment line since the step above
     for (const cmd of readCommands(block.lines)) {
       if (cmd.comment) world.hint(cmd.comment);
       if (cmd.group === 'open') { outer.push([world.cwd, world.sure]); continue; }
       if (cmd.group === 'close') { [world.cwd, world.sure] = outer.pop() ?? [world.cwd, world.sure]; continue; }
+      if (!cmd.argv.length && !cmd.writes.length && cmd.comment) note = cmd.comment;
       if (!cmd.argv.length) { cmd.writes.forEach((p) => world.create(p)); continue; }
       if (/PYTHONPATH=/.test(cmd.raw)) world.pythonPath = true;
       let r = check(cmd, world);
       if (cmd.optional && r.status !== OK) r = skip('runs only if the command before it fails');
       cmd.writes.forEach((p) => world.create(p));
       if (r.status === SKIP) world.noteUnknown(cmd.argv);
-      steps.push({ n: steps.length + 1, command: cmd.raw, argv: cmd.argv, line: cmd.line, heading: block.heading, ...r });
+      steps.push({ n: steps.length + 1, command: cmd.raw, argv: cmd.argv, line: cmd.line, heading: block.heading, block: at, before: first ? null : note, ...r });
+      note = null; first = false;
     }
   }
   const stuck = steps.find((s) => s.status === STUCK);

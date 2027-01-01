@@ -150,3 +150,45 @@ test('repo names are read from any GitHub link, and the root README wins', () =>
   assert.equal(parseRepo('https://evil.test/ana/app/x'), null);
   assert.equal(pickReadme(['docs/README.md', 'readme.txt', 'README.md']), 'README.md');
 });
+
+const npmApp = { 'package.json': pkg({ dev: 'x', build: 'x', seed: 'x' }) };
+const lead = 'git clone https://github.com/ana/app\ncd app\nnpm install\n';
+const price = (body, files = npmApp) => repo(sh(body), files).charge;
+
+test('"# or" offers a choice, so only the first option is charged', () => {
+  assert.equal(price(lead + 'npm run dev').total, 6);
+  const c = price(lead + '# or\nyarn\n# or\npnpm install\n# or\nbun install\nnpm run dev');
+  assert.equal(c.total, 6);
+  assert.deepEqual(c.tools, ['Git', 'Node.js']);
+  assert.deepEqual(c.alternatives, ['yarn', 'pnpm install', 'bun install']);
+  for (const or of ['# or:', '# OR', '# or with yarn', '# or yarn', '# Alternatively', '# or if you use yarn']) assert.equal(price(`${lead}${or}\nyarn\nnpm run dev`).total, 6, or);
+});
+
+test('an option can take several commands', () => {
+  const uv = price('python -m venv .venv\npip install -r requirements.txt\n# or with uv\nuv venv\nuv pip install -r requirements.txt\npython app.py', ['app.py', 'requirements.txt']);
+  assert.deepEqual([uv.commands, uv.tools], [3, ['Python']]);
+  assert.equal(price(lead + '# or\ncd . && yarn\nnpm run dev').total, 6);
+});
+
+test('commands after the last option are still charged', () => {
+  const c = price(lead + '# or\nyarn\nnpm run build\nnpm run dev');
+  assert.equal(c.commands, 5);
+});
+
+test('"or" that is not an alternative changes nothing', () => {
+  const plain = price(lead + 'npm run seed\nnpm run dev').total;
+  for (const note of ['# or yarn', '# or yarn install', '# or: make seed', '# Or, to also add demo data:', '# origin data', '# install or update', '# organise the data']) assert.equal(price(`${lead}${note}\nnpm run seed\nnpm run dev`).total, plain, note);
+  assert.equal(price('# or\nnpm install\nnpm run dev').commands, 2); // nothing above it to replace
+  assert.equal(price(lead + '# or\n# Add demo data\nnpm run seed\nnpm run dev').total, plain);
+});
+
+test('an option that launches the project still counts as the start', () => {
+  const c = price('npm install\n# or\ndocker compose up', { ...npmApp, 'compose.yaml': '' });
+  assert.equal(c.startsAt, 2);
+});
+
+test('a broken option is reported without blocking the path', () => {
+  const r = repo(sh('npm install\n# or\nnpm ci\nnpm run dev'), npmApp);
+  assert.equal(r.deadEnd, null);
+  assert.deepEqual(r.laterDeadEnds.map((s) => s.code), ['no-lockfile']);
+});
